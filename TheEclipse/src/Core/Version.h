@@ -21,10 +21,10 @@
 namespace ecl {
 namespace version {
 
-constexpr const char* kVersion = "0.12.0";
-constexpr const char* kVersionDate = "2026-11-28";
+constexpr const char* kVersion = "0.13.0";
+constexpr const char* kVersionDate = "2026-12-03";
 // 画面に出す表記（「Ver. X.Y.Z」）
-constexpr const char* kVersionLabel = "Ver. 0.12.0";
+constexpr const char* kVersionLabel = "Ver. 0.13.0";
 
 } // namespace version
 } // namespace ecl

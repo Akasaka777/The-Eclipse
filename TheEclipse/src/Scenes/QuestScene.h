@@ -51,6 +51,8 @@ private:
 
     void LoadFloor(int index, GameContext& context);
     void SpawnFloorEnemies(const GameContext& context);
+    // キャラクターの部品の絵を先に塗る（フロアの読み込み中に済ませ、戦闘中の引っかかりをなくす）
+    void WarmCharacterArt();
     void UpdateActors(float dt, GameContext& context);
     void ResolveHitBoxes(GameContext& context);
     void ResolveProjectiles(GameContext& context);

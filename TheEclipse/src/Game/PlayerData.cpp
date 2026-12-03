@@ -1,5 +1,7 @@
 #include "Game/PlayerData.h"
 
+#include "Graphics/Skins.h"
+
 #include "Common/MathUtil.h"
 #include "Common/StringUtil.h"
 #include "Game/ItemDatabase.h"
@@ -215,6 +217,11 @@ constexpr int kMaxNameLength = 12; // 表示できる文字数（UTF-8 の文字
 int PlayerData::MaxNameLength()
 {
     return kMaxNameLength;
+}
+
+void PlayerData::SetSkin(int index)
+{
+    skin_ = ClampSkin(index);
 }
 
 void PlayerData::SetName(const std::string& name)

@@ -106,7 +106,7 @@ void Player::ApplyEquipment(const PlayerData& data)
     perfectGuard_ = data.HasPerfectGuard();
 
     // 装備スキンから見た目を組み立てる
-    art = data.GetInventory().BuildAppearance();
+    art = data.GetInventory().BuildAppearance(data.Skin());
     art.weapon = weapon_;
 
     attackSpeedFactor_ = math::MaxF(0.4f, WeaponSpeedScale(weapon_) * (1.0f + stats.attackSpeed));

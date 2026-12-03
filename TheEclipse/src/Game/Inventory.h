@@ -90,7 +90,8 @@ public:
     // どちらかの手に武器を持っているか（素手ならソードスキルを使えない）
     bool HasWeaponEquipped() const;
     // 装備中のスキンからキャラクターの見た目を組み立てる
-    ActorArt BuildAppearance() const;
+    // 装備から見た目を組み立てる（skin は Graphics/Skins.h の番号。見える防具は装備から決まる）
+    ActorArt BuildAppearance(int skin = 0) const;
 
     // --- 強化 ---------------------------------------------------------------
     // 使う強化結晶の個数（1〜10）を指定して費用と伸び幅を求める

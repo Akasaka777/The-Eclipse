@@ -18,6 +18,8 @@
   100 層「世界終焉の玉座」（ボスラッシュ）・歩いて回れるホームの街を v0.11.0 として push（下の「2.」の表）
 - 2026-11-28 追記：ローグライクモード（迷宮の門・持ち込み不可・ランダム生成・ドロップ・スキルの Lv・パーマデス）を
   v0.12.0 として push（下の「2.」の表）
+- 2026-12-03 追記：キャラクターの描画を 2D パーツアニメーションに作り直し（プレイヤー 5.5 頭身・斜め前向き・スキン 6 種、
+  敵とボスすべて）、v0.13.0 として push（下の「2.」の表）
 
 ---
 
@@ -56,8 +58,8 @@ DxLib / C++17 / Visual Studio 2022 / 1920x1080 の横スクロール 2D アク�
 6. 日本語で報告する（スクリーンショットはテスト環境の簡易描画であることを添える）
 
 ### いまの状態【確認済み】
-- ユーザーからの依頼はすべて完了。**未着手の依頼は無い。**
-- Releases に v0.1.0〜v0.7.0 の 7 版が zip 付きで載っている（2026-10-27 に MCP で確認）。
+- ユーザーからの依頼はすべて完了（最後はキャラクター描画の作り直し＝v0.13.0）。**未着手の依頼は無い。**
+- Releases に各版が zip 付きで載っている（v0.12.0 までは MCP で確認済み。v0.13.0 は下の「7.」の 1）。
   https://github.com/Akasaka777/The-Eclipse/releases
 
 ---
@@ -81,6 +83,7 @@ DxLib / C++17 / Visual Studio 2022 / 1920x1080 の横スクロール 2D アク�
 | v0.10.0 | ゲーム名を Ars Gladii に／竜王の火山に隠しフロア（10〜30 回に 1 回の抽選）／隠しボス ヴァジュラ・ラグナシュラ（上半身の仏像・腕 6 本・空から遠距離、たまに降りる）／黒い剣（1%・戦力 700〜710・クエスト詳細に出さない）／開発者モードに「隠しフロア」「隠しクエスト」 | 名前：`config::kGameTitle`。リリース：`release.py` の `product()` / `RENAMED_VERSION = (0,10,0)` で zip・exe・題名を版ごとに切り替え（ワークフローは `matrix.asset` / `matrix.title`）。抽選：`QuestDatabase.h` の `kHiddenFloor*`（確率 50% は**仕様に無く私が決めた**）、`PlayerData::Begin/EndHiddenFloorAttempt`、セーブの `hiddenfloor` 行。隠しフロア：`QuestDef::hasHiddenFloor / hiddenFloor / hiddenBoss*`（floors には含めず、番号は `FloorCount()`）、`QuestScene::FloorAt / IsHiddenFloor / OpenHiddenGate`、テーマ `StageTheme::Sanctum`。ボス：`kVajraBossId = 6`、`BossDef::flying / hoverHeight = 240`、攻撃 `SkyVolley / SkyThunder / SkyHalo / DiveSlam`、描画 `ArtStyle::Statue`（`CharacterArt.cpp` の `DrawStatue`）、雷 `CombatSystem::AddBolt`。剣：`kBlackSwordId = 170`、個体値 98〜100 で落とす。隠しクエストのボタンは**未実装の案内だけ** |
 | v0.12.0 | ローグライクモード（全クエストクリアで解放・デバッグに「クエストをすべてクリア」・持ち込み不可・ランダムなマップ・ランダムな場所のショップと鍛冶屋・敵はランダム・col / アイテム / 装備のドロップ・ラスボスから低確率で装備・雑魚敵は装備を落とさない・パーマデス・装備を強化して強くなる・スキルのドロップと選択・同じスキルで Lv アップ（最大 Lv 5）） | 中身：`Game/Roguelike.*`（`rogue::RunState`・`GenerateRun`・`StartRun / EndRun`・`RollMobDrop / RollBossDrop`・`DraftSkills / ApplySkillPick`・`ShopAt / Buy`）、拾い物 `Game/Pickup.*`、画面 `UI/RoguelikePanel.*`（迷宮の門）・`UI/SkillDraftPanel.*`・`UI/RogueShopPanel.*`。**ランの間は `GameContext::player` をランのキャラにして、本編のキャラは `roguelike.mainPlayer` にしまう**（`SaveSystem::Save` は `roguelike.active` のとき mainPlayer を書く）。戦闘は `QuestScene` を使い回す（`roguelike_`・`FloorDef::enemyPowerScale` / `facilities`・`FinishRoguelike`）。ボスと敵はローグライク用の写し（ID 100 + 元の ID）。スキルの Lv は `PlayerData::SkillLevel`（`SwordSkill.h` の `kMaxSkillLevel` など、セーブしない）。**私が決めたこと**：3 階層 × 4 フロア、Lv 1・初期装備・ポーション 3 個・0 col から、経験値は「次のレベルまでの割合」（雑魚 0.24・ボス 1.2）、レベルアップの振り分けは自動、階層のボスは装備を必ず落とす、ラスボスの装備（ラビリンスシリーズ 11 点・10%）はクリアしたときだけ本編へ持ち帰る、スキルは今の 4 スロットだけを持つ（入れ替えたら忘れる）、近くに敵がいると施設に入れない、ランの途中からは再開できない |
 | v0.11.0 | ボスのステージのゲートを削除／アイテムのクールタイムを効果が強いほど長く／森・石牢・祭壇の推奨戦力を見直し（火山が 50 層）／リザルトのドロップ装備の隣に素材／100 層「世界終焉の玉座」（推奨 55,000・5 フロア・ボスラッシュ・中ボス 5 体・最後のボス アークゼノス・武器全種とエンドワールドシリーズ）／ホームに歩いて回れる街 | ゲート：`Stage::DrawGate` で `IsBossFloor()` かつ閉じているときは描かない。待ち時間：`ConsumableDef::UseCooldown()`（`Consumable.h` の `kItemCooldown*`）、`Player::itemCooldownMax_`、HUD の札に残り秒数。推奨戦力：`RecommendedPowerForFloor`（`kPowerAnchor*`）と `QuestDef::floorLevel`（森 1 / 石牢 12 / 祭壇 25 / 火山 50 / 玉座 100）。**層の割り振りと、石牢 ×1.98・祭壇 ×4.66 の敵と報酬の引き上げは私が決めた**（ユーザーの指示は「バランスよく。100 層は 50,000〜100,000 なら可」）。リザルト：`ResultScene` の `kRewardPanel` / `MakeRewardLayout` / `DrawDropColumn` / `DrawMaterialColumn`（はみ出しも修正）。ボスラッシュ：`QuestDef::bossRush`、`FloorDef::finalBossId`、`QuestScene::OpenBossRushGate / SpawnFinalBoss / FinalBossPending / awaitingFinalBoss_`（`kFinalBossDelay = 2.8`）。ボス：ID 7〜12（`kWorldEaterBossId`〜`kArcXenosBossId`）、`BossDef::attackNames`、描画 `ArtStyle::Sovereign`（`DrawHumanoid` の中で翼・光輪・冠）、背景 `StageTheme::Throne`。**4・5 体目の中ボスの名前（ヴォイド・コロッサス / ネメシス・インフェルノ）とボスの強さは私が決めた**（戦力 55,000 の基準＝Lv 99・エンドワールド一式・個体値 100・+14 で 54,356）。装備：ID 180〜184・205・215・225・233・243・253（`IsEndWorldSetItem`）。素材 1214〜1216。街：`Scenes/HomeTown.*`（`kBuildings`・`kDoorRange`・`kTownWidth = 4400`）、`HomeScene::nearBuilding_`、ENTER（`GameAction::Confirm`）で入る |
+| v0.13.0 | キャラクター：プレイヤーは 5〜6 頭身・斜め前から見た顔と装備が見えるデザイン／プレイヤーも敵もドット絵・絵文字・文字記号・単純な丸や四角で代用しない／頭・胴・左右の腕・左右の脚・武器・髪・顔を独立した部品にして関節の支点で回す 2D パーツアニメーション／重なりに隙間や切断面を出さない／装備や腕の前後関係を調節／スキンとテクスチャを追加 | 塗り：`Graphics/Painter.*`（マスク・パス・ぼかし・ノイズ・キャンバス）と `PartPainter.*`（リグ単位で部品を塗る・材質 `Mat`・質感 `Tex`・縁取りの画像を別に作る `Finish`）。骨組み：`CharacterRig.*`（`Xf`・`Joint`（2 本の骨の IK）・`ClampReach`・`DrawList`：**同じ組の部品は縁取りを全部描いてから中身を描く**ので内側に線が出ない・`PartCache`（上限 `kMaxSets`、古いものから画像ごと捨てる））。リグ：人型 `HumanoidRig.cpp`（部品 `HumanoidParts.cpp`・武器と盾 `WeaponParts.cpp`）、四足獣と竜 `QuadrupedRig.cpp`（`MakeBuild` の骨の寸法・`MakeQPose`、部品 `QuadrupedParts.cpp`）、`GolemRig.cpp`・`WispRig.cpp`・`StatueRig.cpp`、共通 `RigCommon.*`・`RigKit.h`。入口 `CharacterArt.cpp` の `DrawRig`（**旧来の図形の描画と `DrawWeapon` は削除**）。見た目の作り分けは `ActorArt::look`（`kLookLizard / kLookDevourer / kLookVoid / kLookFlame`、`EnemyDef::look` / `BossDef::look`）。スキン：`Graphics/Skins.*`（6 種）、`PlayerData::Skin / SetSkin`、セーブの `skin` 行、`Inventory::BuildAppearance(skin)`（着けた防具スロットを `ActorArt::gear` に）、装備画面のプレビューの ◀ ▶（`EquipPanel::skinPrev/NextButton_`）、ローグライクへ持ち込み。奥の暗さは `ActorArt::shade`（色を変えないのでキャッシュが効く）。フロアの読み込み中に部品の絵を先に塗る `QuestScene::WarmCharacterArt` → `WarmActorArt`（`rig::BeginWarm / EndWarm` の間は塗るだけで描かない。手前と奥（`config::kFarScale`）の 2 つの大きさで塗る。中ボスのあとのボスは `Boss::ArtOf(def)` で見た目を作って塗る）。ボスの HP バーは `MeasureActorHead`（`rig::BeginHeadProbe / EndHeadProbe` の間は描かず `Scene::Face` の位置だけ覚える）で顔を測る。**私が決めたこと**：5.5 頭身、スキン 6 種の名前と配色、敵の見た目の作り分け（コボルドは犬頭、ネメシスは骨の仮面など）、防具はスロットごとに決まった形（額当て・胸当て・肩当て・籠手・すね当て）で個々の装備ごとには変えない |
 | v0.10.1 | タイトル画面を Ars Gladii に合う背景・サブタイトルへ | `Scenes/TitleScene.cpp` の `DrawTitleBackground`（夜明けの空・朝日と光の筋・山並み・丘・`PlantedSword`・`GreatSword`・火の粉・`Vignette`）。サブタイトル `kTitleSubtitle`「― 剣は技となり、技は道となる ―」、添え書き `kTitleCaption`、金色 `kTitleGold`（ボタンの縁も） |
 
 過去の版とコミットの対応（`CHANGELOG.md` に書いてある）：
@@ -189,6 +192,20 @@ v0.6.0=`0aec2fc`、v0.7.0=`bdfe659`。v0.5.0 以前はバージョンの仕組�
 
 ## 5. 試してうまくいかなかったこと（と理由）
 
+- **v0.13.0 のキャラ描画**：部品ごとに縁取りを付けると、関節や体の内側に線が出て「切り絵」に見えた → 同じ体の部品を
+  1 つの組にして「縁取りを全部 → 中身を全部」の順に描くようにした。手前の脚の付け根も胴と同じ組にしないと、
+  胴の中に楕円の線が出た。
+- **炎の霊（ダーク・ウィスプ / ネメシス）**：炎の舌を 1 枚ずつ縁取ると、ウニのようなトゲの塊に見えた → 体と同じ組に入れ、
+  根元に縁の色を付けない（`FlameFill` の `edgeShape`）。ネメシスの腕を肩から斜めに出すと仮面の顔に重なったので、
+  付け根を仮面の下へ下げた。
+- **槍**：待機中に腕ごと頭の上へ掲げていた → 構えの手の位置を姿勢ごとに決めた（`SpearRestHand`）。
+- **テスト（rig_check）が 15 分以上かかった**：ASan 付きで 420px の大きさに 840 回描いていたため。大きさと回数を減らした。
+- **わざと壊すテストで「前腕を短くする」が効かなかった**：`limb(from, to)` は向きしか使わず、部品の長さは部品の絵で決まるため。
+  また手前の腕はたいてい胴の上に重なるので、腕の部品を外しても下の胴の絵で骨が覆われ、隙間として見つからない。
+  隙間のテストを壊して試すときは、脚（すね）の部品の付け根をずらす（人型・狼とも NG になることを確認済み）。
+- **戦闘画面の撮影でプレイヤーが半透明に写った**：デバッグの「無敵」が無敵時間を張り続け、点滅で 1/3 の濃さになるため（不具合ではない）。
+  撮影の直前に `invincibleTimer = 0` にする。
+
 - **湾曲した HP バー**：`DrawArcRange` に逆向きの角度を渡すと側面の弧が描かれなかった（角度を入れ替えて直した）。その後ユーザーの指示で湾曲自体をやめた。
 - **登場演出の名前の札のグラデーション**：帯の継ぎ目が見えたので 1 枚の塗りにした。
 - **HP バーが溜まる演出が画面外で起きていた**：演出の中へ移した。
@@ -233,15 +250,24 @@ v0.6.0=`0aec2fc`、v0.7.0=`bdfe659`。v0.5.0 以前はバージョンの仕組�
 - **マウスのサイドボタン**：Windows 専用の `GetAsyncKeyState(VK_XBUTTON1/2)` の経路は動かしていない（コンパイルは CI で通っている）。
 - **DXライブラリの使用条件**：zip に `licenses/dxlicense.html`（パッケージ同梱の著作権関係の文書）を入れているが、条件を満たしているかは確認していない。一般公開の前にユーザーに確認してもらう必要がある（ユーザーには伝え済み）。
 - **古い版（v0.1.0〜v0.5.0）の zip が実際に遊べるか**：ビルドは成功したが、起動は確かめていない。
+- **v0.13.0 のキャラ描画の実機での速さ**：部品の絵は CPU で塗り（`PartPainter`）、画像にしてキャッシュする
+  （`PartCache`、上限 64 一式）。Linux のテスト環境（`-O2`・ASan なし）で測った塗る時間は、1 一式あたり
+  勇者 約 20〜40 ms・狼や竜 約 30〜65 ms（画面の高さ 150〜320px）。戦闘中に塗ると 1〜4 フレーム止まるので、
+  フロアの読み込み中に先に塗る（`QuestScene::WarmCharacterArt`）。装備やスキンを変えたときはメニューの中で塗り直す。
+  Windows の実機での塗る時間・画像メモリの量・`DrawModiGraphF` の見た目（補間・半透明の縁）は確かめていない。
+- **v0.13.0 の見た目の評価**：見た目の確認はすべて Linux の簡易描画（`DrawModiGraphF` をテスト環境で実装したもの）。
+  実際の DxLib の補間と違うと、部品の縁の 1 画素ぶんのにじみ方が少し変わる可能性がある。
 
 ---
 
 ## 7. 次にやること（優先順）
 
-1. **v0.7.1（このファイルを足した版）の公開を確かめる**：GitHub Actions の「リリース」が成功し、Releases に `v0.7.1` と
-   `TheEclipse-v0.7.1-win64.zip` が載っているか（`mcp__github__get_release_by_tag` で `v0.7.1`）。失敗していたらログを見て直す。
+1. **v0.13.0 の公開を確かめる**：GitHub Actions の「リリース」が成功し、Releases に `v0.13.0` と
+   `TheEclipse-v0.13.0-win64.zip` が載っているか（`mcp__github__get_release_by_tag` で `v0.13.0`）。失敗していたらログを見て直す。
+   Windows のビルドで新しい `Graphics/*.cpp` が vcxproj に入っていないと LNK2019 になるので、まずそこを見る。
 2. **ユーザーの次の依頼を待つ／受けたら「1. 完了条件」の手順で進める**（push のたびに命名規定で版を上げて公開）。
-3. （ユーザーが望めば）Windows の実機で、ボスの HP バー・名前・登場演出・キー設定のサイドボタン・デバッグのフロア移動の見た目と動きを確かめてもらう。
+3. （ユーザーが望めば）Windows の実機で、キャラの見た目（部品の継ぎ目・前後関係・スキンの切り替え）、初めて描くときの引っかかり、
+   ボスの HP バーの位置を確かめてもらう。
 4. （提案どまり）C4828 警告の抑止（`/wd4828`）、Actions のアクションを Node 24 対応の版へ、`main` へのマージ。どれもユーザーの了承を得てから。
 
 ---

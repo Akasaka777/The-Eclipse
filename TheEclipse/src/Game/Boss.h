@@ -55,6 +55,7 @@ struct BossDef
     ColorRGB    main = ColorRGB(90, 70, 70);
     ColorRGB    accent = ColorRGB(230, 220, 220);
     ColorRGB    trim = ColorRGB(255, 120, 90);
+    int         look = 0;     // 同じ見た目の種別の中の作り分け（kLook...）
     WeaponType  weapon = WeaponType::OneHandSword;
 
     float maxHp = 4200.0f;
@@ -118,6 +119,8 @@ class Boss : public Actor
 public:
     // hpBars : HP バーの本数（3〜10）。1 本削りきるごとに形態変化する。
     void Setup(const BossDef& def, const Vec2& position, float powerScale, int hpBars = kMinBossHpBars);
+    // ボスの見た目（Setup と同じもの。まだ出ていないボスの部品の絵を先に塗るのに使う）
+    static ActorArt ArtOf(const BossDef& def);
 
     void Update(float dt, const Stage& stage, CombatSystem& combat,
                 const Vec2& playerPos, bool playerAlive, float playerZ);

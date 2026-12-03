@@ -39,6 +39,8 @@ private:
     Button closeButton_;
     Button equipButton_;
     Button unequipButton_;
+    Button skinPrevButton_;   // スキンの切り替え（プレビューの左右）
+    Button skinNextButton_;
     std::vector<Button> slotButtons_;
 
     EquipSlot selectedSlot_ = EquipSlot::WeaponRight;

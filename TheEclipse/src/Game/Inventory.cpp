@@ -1,5 +1,9 @@
 #include "Game/Inventory.h"
 
+#include "Graphics/Skins.h"
+
+#include <utility>
+
 #include "Common/MathUtil.h"
 
 #include <algorithm>
@@ -264,9 +268,10 @@ bool Inventory::HasWeaponEquipped() const
         || Equipped(EquipSlot::WeaponLeft) != nullptr;
 }
 
-ActorArt Inventory::BuildAppearance() const
+ActorArt Inventory::BuildAppearance(int skin) const
 {
     ActorArt art;
+    art.skin = ClampSkin(skin);
     art.style = ArtStyle::Humanoid;
     art.weapon = CurrentWeaponType();
     art.accent = ColorRGB(226, 234, 248);
@@ -285,6 +290,15 @@ ActorArt Inventory::BuildAppearance() const
                  || Equipped(EquipSlot::WeaponLeft) != nullptr;
     art.hasOffHandWeapon = IsDualWielding();
     art.hasShield = Equipped(EquipSlot::Shield) != nullptr;
+
+    // 着けている防具だけを体に描く（頭：額当て / 体：胸当て / 腕：肩当て / 手：籠手 / 足：すね当て）
+    const std::pair<EquipSlot, unsigned int> gear[] = {
+        { EquipSlot::Head, kGearHead }, { EquipSlot::Body, kGearBody }, { EquipSlot::Arm, kGearArm },
+        { EquipSlot::Hand, kGearHand }, { EquipSlot::Foot, kGearFoot },
+    };
+    for (const auto& g : gear) {
+        if (Equipped(g.first) != nullptr) art.gear |= g.second;
+    }
     return art;
 }
 

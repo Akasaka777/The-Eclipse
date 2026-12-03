@@ -5,11 +5,19 @@
 #include "Core/GameConfig.h"
 #include "Graphics/CharacterArt.h"
 #include "Graphics/DrawUtil.h"
+#include "Graphics/Skins.h"
 
 namespace ecl {
 namespace ui {
 
 namespace {
+// キャラクタープレビューの枠（比較欄の上）
+Rect PreviewRect(const Rect& window)
+{
+    const Rect detail(window.left + 1100.0f, window.top + 90.0f, window.right - 40.0f, window.bottom - 100.0f);
+    return Rect(detail.left + 20.0f, detail.top + 16.0f, detail.right - 20.0f, detail.top + 280.0f);
+}
+
 constexpr int   kVisibleRows = 8;
 constexpr float kRowHeight = 66.0f;
 } // namespace
@@ -35,6 +43,10 @@ void EquipPanel::Layout()
     unequipButton_ = Button(Rect::FromXYWH(listLeft + 196.0f, window_.bottom - 82.0f, 180.0f, 54.0f), "外す");
     closeButton_ = Button(Rect::FromXYWH(window_.right - 200.0f, window_.bottom - 82.0f, 160.0f, 54.0f),
                           "閉じる");
+
+    const Rect preview = PreviewRect(window_);
+    skinPrevButton_ = Button(Rect::FromXYWH(preview.left + 10.0f, preview.top + 10.0f, 48.0f, 40.0f), "◀");
+    skinNextButton_ = Button(Rect::FromXYWH(preview.right - 58.0f, preview.top + 10.0f, 48.0f, 40.0f), "▶");
 }
 
 void EquipPanel::Open()
@@ -116,6 +128,21 @@ void EquipPanel::Update(float dt, const Input& input, GameContext& context)
         messageTimer_ = 2.0f;
     }
 
+    // --- スキン（見た目だけ。能力は変わらない）----------------------------------
+    int skinStep = 0;
+    if (skinPrevButton_.Update(input, dt)) skinStep = -1;
+    if (skinNextButton_.Update(input, dt)) skinStep = 1;
+    if (skinStep != 0) {
+        const int count = SkinCount();
+        const int next = (context.player.Skin() + skinStep + count) % count;
+        context.player.SetSkin(next);
+        // ローグライクの最中も、見た目は本編のキャラに残す
+        if (context.roguelike.active) context.roguelike.mainPlayer.SetSkin(next);
+        equipmentChanged_ = true;
+        message_ = str::Format("スキンを「%s」に変更しました", SkinAt(next).name);
+        messageTimer_ = 2.0f;
+    }
+
     if (closeButton_.Update(input, dt) || input.Pressed(GameAction::Cancel)) {
         closeRequested_ = true;
         open_ = false;
@@ -133,6 +160,8 @@ void EquipPanel::Draw(const GameContext& context) const
 
     equipButton_.Draw();
     unequipButton_.Draw();
+    skinPrevButton_.Draw();
+    skinNextButton_.Draw();
     closeButton_.Draw();
 
     // 売却は鍛冶屋に一本化したので、ここでは案内だけ出す
@@ -243,16 +272,24 @@ void EquipPanel::DrawComparison(const GameContext& context) const
     draw::StrokeRect(detail, palette::kBorder.Scaled(0.6f), 1.0f, 170);
 
     // --- キャラクタープレビュー ------------------------------------------------
-    const Rect preview(detail.left + 20.0f, detail.top + 16.0f, detail.right - 20.0f, detail.top + 280.0f);
+    const Rect preview = PreviewRect(window_);
     draw::GradientRectV(preview, palette::kPanel, palette::kPanelDark, 220, 12);
     draw::StrokeRect(preview, palette::kBorder.Scaled(0.5f), 1.0f, 150);
     {
-        // 装備スキンをそのまま反映したプレビュー
-        const ActorArt art = inventory.BuildAppearance();
-
-        const Rect body = Rect::FromFoot(preview.CenterX(), preview.bottom - 24.0f, 52.0f, 210.0f);
-        DrawActorShadow(preview.CenterX(), preview.bottom - 24.0f, 120.0f, 70);
+        // スキンと、着けている防具をそのまま反映したプレビュー
+        const int skin = context.player.Skin();
+        const ActorArt art = inventory.BuildAppearance(skin);
+        const float foot = preview.bottom - 34.0f;
+        const Rect body = Rect::FromFoot(preview.CenterX(), foot, 46.0f, 184.0f);
+        DrawActorShadow(preview.CenterX(), foot, 120.0f, 70);
         DrawActor(body, 1, PoseKind::Idle, 0.25f, art, nullptr, 255, 0.0f);
+
+        // スキンの名前（◀ ▶ の間）と説明
+        const SkinDef& def = SkinAt(skin);
+        draw::Text(FontSize::Small, preview.CenterX(), preview.top + 16.0f, palette::kAccent,
+                   str::Format("%s（%d / %d）", def.name, skin + 1, SkinCount()), draw::TextAlign::Center);
+        draw::Text(FontSize::Tiny, preview.CenterX(), preview.bottom - 24.0f, palette::kTextDim, def.note,
+                   draw::TextAlign::Center);
     }
 
     const Stats current = context.player.TotalStats();

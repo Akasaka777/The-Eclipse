@@ -11,6 +11,7 @@
 #include "Game/ItemDatabase.h"
 #include "Game/Roguelike.h"
 #include "Game/UniqueSkill.h"
+#include "Graphics/CharacterArt.h"
 #include "Graphics/DrawUtil.h"
 #include "Scenes/HomeTown.h"
 #include "UI/UIWidgets.h"
@@ -216,6 +217,31 @@ void QuestScene::SpawnFinalBoss()
     StartBossIntro();
 }
 
+//==============================================================================
+// キャラクターの部品の絵を先に塗る
+//   部品の絵は初めて描くときに塗る（1 種類あたり数十ミリ秒）。フロアの読み込み（暗転中）に塗っておき、
+//   敵が初めて画面に入ったときやボスが現れたときに止まって見えないようにする
+//==============================================================================
+void QuestScene::WarmCharacterArt()
+{
+    auto warm = [](const Actor& actor) {
+        if (actor.animator.HasArt()) return;   // スプライトで描くキャラは塗らない
+        WarmActorArt(actor.halfWidth, actor.height, config::kFarScale, actor.art);
+    };
+    warm(player_);
+    for (const auto& enemy : enemies_) warm(*enemy);   // 同じ種類の 2 体目からはキャッシュに当たるだけ
+    if (boss_) warm(*boss_);
+    // 中ボスを倒したあとに現れるボスも今のうちに
+    if (quest_ && !IsHiddenFloor(floorIndex_)) {
+        const FloorDef& floor = FloorAt(floorIndex_);
+        if (floor.finalBossId >= 0) {
+            if (const BossDef* def = BossDatabase::Instance().Find(floor.finalBossId)) {
+                WarmActorArt(def->halfWidth, def->height, config::kFarScale, Boss::ArtOf(*def));
+            }
+        }
+    }
+}
+
 void QuestScene::LoadFloor(int index, GameContext& context)
 {
     if (!quest_) return;
@@ -266,6 +292,8 @@ void QuestScene::LoadFloor(int index, GameContext& context)
             bossRewardGranted_ = false;
         }
     }
+
+    WarmCharacterArt();
 
     phaseTimer_ = 0.0f;
     if (boss_) {

@@ -177,8 +177,8 @@ void Actor::DrawBody(const Camera& camera, int alpha, bool shadow) const
     ActorArt shaded = art;
     const float depthRatio = math::Clamp(z / config::kDefaultFieldDepth, 0.0f, 1.0f);
     const float shade = 1.0f - depthRatio * 0.18f;
-    shaded.main = shaded.main.Scaled(shade);
-    shaded.accent = shaded.accent.Scaled(shade);
+    // 色は変えずに明るさだけ下げる（色を変えると部品の絵を塗り直すことになる）
+    shaded.shade = shade;
 
     DrawActor(screen, facing, pose, phase, shaded, &animator, bodyAlpha, flashTimer / 0.18f,
               motionVariant);

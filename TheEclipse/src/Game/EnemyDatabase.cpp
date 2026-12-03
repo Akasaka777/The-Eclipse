@@ -123,7 +123,7 @@ EnemyDatabase::EnemyDatabase()
     {
         // 竜王の火山 : 鈍いが硬く、一撃が重い
         EnemyDef e;
-        e.id = 9; e.name = "マグマリザード";
+        e.id = 9; e.name = "マグマリザード"; e.look = kLookLizard;
         e.style = ArtStyle::Beast;
         e.main = ColorRGB(58, 40, 44); e.accent = ColorRGB(255, 132, 64); e.trim = ColorRGB(255, 96, 40);
         e.maxHp = 11000.0f; e.attack = 3400.0f; e.defense = 320.0f; e.moveSpeed = 180.0f;

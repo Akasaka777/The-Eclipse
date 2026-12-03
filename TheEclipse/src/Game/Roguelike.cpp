@@ -349,6 +349,7 @@ void StartRun(GameContext& context, WeaponType weapon, unsigned int seed)
     // 本編からは何も持ち込めない：Lv 1・初期装備・回復アイテム少しだけの新しいキャラ
     PlayerData fresh;
     fresh.SetName(run.mainPlayer.Name());
+    fresh.SetSkin(run.mainPlayer.Skin());   // 見た目だけは本編のまま
     fresh.SetupNewGame(weapon);
     fresh.ClearSkillsForRun();
     Inventory& inventory = fresh.GetInventory();

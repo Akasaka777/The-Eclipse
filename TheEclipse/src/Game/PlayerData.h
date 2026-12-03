@@ -49,6 +49,9 @@ public:
     void SetName(const std::string& name);
     // 名前の最大文字数
     static int MaxNameLength();
+    // 見た目のスキン（Graphics/Skins.h の番号。能力には影響しない）
+    int  Skin() const { return skin_; }
+    void SetSkin(int index);
     int Level() const { return level_; }
     int Exp() const { return exp_; }
     int ExpToNext() const;
@@ -206,6 +209,7 @@ public:
 
 private:
     std::string name_ = "プレイヤー";
+    int skin_ = 0;
     int level_ = 1;
     int exp_ = 0;
     Inventory inventory_;

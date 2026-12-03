@@ -22,6 +22,7 @@ struct EnemyDef
     ColorRGB    main = ColorRGB(90, 90, 110);
     ColorRGB    accent = ColorRGB(210, 210, 230);
     ColorRGB    trim = ColorRGB(255, 120, 120);
+    int         look = 0;     // 同じ見た目の種別の中の作り分け（kLook...）
 
     float maxHp = 120.0f;
     float attack = 30.0f;

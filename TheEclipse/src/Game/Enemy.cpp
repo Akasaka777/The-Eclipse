@@ -51,6 +51,7 @@ void Enemy::Setup(const EnemyDef& def, const Vec2& position, float powerScale)
     art.main = def.main;
     art.accent = def.accent;
     art.trim = def.trim;
+    art.look = def.look;
     art.hasWeapon = (def.style == ArtStyle::Humanoid || def.style == ArtStyle::Knight);
     art.weapon = (def.style == ArtStyle::Knight) ? WeaponType::OneHandSword : WeaponType::OneHandMace;
 

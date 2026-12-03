@@ -133,6 +133,7 @@ bool SaveSystem::Save(const GameContext& context)
 
     // --- プレイヤー ---------------------------------------------------------
     file << "name " << player.Name() << "\n";
+    file << "skin " << player.Skin() << "\n";
     file << "level " << player.Level() << "\n";
     file << "exp " << player.Exp() << "\n";
     file << "skillpoints " << player.SkillPoints() << "\n";
@@ -278,6 +279,7 @@ bool SaveSystem::Load(GameContext& context)
             const size_t space = line.find(' ');
             if (space != std::string::npos) playerName = line.substr(space + 1);
         }
+        else if (key == "skin") loaded.SetSkin(ToInt(arg(1)));
         else if (key == "level") level = ToInt(arg(1), 1);
         else if (key == "exp") exp = ToInt(arg(1));
         else if (key == "skillpoints") skillPoints = ToInt(arg(1));

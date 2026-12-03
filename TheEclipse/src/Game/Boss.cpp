@@ -219,6 +219,7 @@ BossDatabase::BossDatabase()
         BossDef b;
         b.id = kWorldEaterBossId;
         b.name = "ワールドイーター";
+        b.look = kLookDevourer;
         b.title = "世界を喰らう獣";
         b.style = ArtStyle::Beast;
         b.main = ColorRGB(52, 30, 60);
@@ -277,6 +278,7 @@ BossDatabase::BossDatabase()
         BossDef b;
         b.id = kVoidColossusBossId;
         b.name = "ヴォイド・コロッサス";
+        b.look = kLookVoid;
         b.title = "虚無の巨像";
         b.style = ArtStyle::Golem;
         b.main = ColorRGB(42, 38, 56);
@@ -298,6 +300,7 @@ BossDatabase::BossDatabase()
         BossDef b;
         b.id = kNemesisBossId;
         b.name = "ネメシス・インフェルノ";
+        b.look = kLookFlame;
         b.title = "終焉の焔霊";
         b.style = ArtStyle::Wisp;
         b.main = ColorRGB(128, 34, 22);
@@ -386,6 +389,20 @@ const BossDef* BossDatabase::Find(int id) const
 }
 
 //==============================================================================
+ActorArt Boss::ArtOf(const BossDef& def)
+{
+    ActorArt art;
+    art.style = def.style;
+    art.main = def.main;
+    art.accent = def.accent;
+    art.trim = def.trim;
+    art.look = def.look;
+    art.weapon = def.weapon;
+    art.hasWeapon = (def.style == ArtStyle::Knight || def.style == ArtStyle::Humanoid
+                     || def.style == ArtStyle::Sovereign);
+    return art;
+}
+
 void Boss::Setup(const BossDef& def, const Vec2& position, float powerScale, int hpBars)
 {
     def_ = &def;
@@ -410,13 +427,7 @@ void Boss::Setup(const BossDef& def, const Vec2& position, float powerScale, int
     stats.critRate = 0.06f;
     stats.critDamage = 0.35f;
 
-    art.style = def.style;
-    art.main = def.main;
-    art.accent = def.accent;
-    art.trim = def.trim;
-    art.weapon = def.weapon;
-    art.hasWeapon = (def.style == ArtStyle::Knight || def.style == ArtStyle::Humanoid
-                     || def.style == ArtStyle::Sovereign);
+    art = ArtOf(def);
 
     animator.SetSet(ActorAssets::Instance().BossSet(def.id, def.assetFolder));
 
@@ -1295,37 +1306,19 @@ float Boss::HpBarFill(float ratio, int index, int bars)
 
 void Boss::HeadCircle(Vec2& center, float& radius) const
 {
-    // 図形で描くモデル（CharacterArt.cpp）の頭の位置に合わせてある
+    // 2D パーツアニメーションの立ち姿から顔の位置を測る（右向きで測り、向きに合わせて左右へ）
     const float scale = DepthScale();
-    const float w = halfWidth * 2.0f * scale;
     const float h = height * scale;
-    const float side = headSide_;
-    switch (art.style) {
-    case ArtStyle::Dragon:   // 長い首の先、体の前に突き出た頭
-        center = Vec2(pos.x + side * (w * 0.44f + h * 0.09f), pos.y - h * 0.82f);
-        radius = h * 0.14f;
-        break;
-    case ArtStyle::Beast:    // 胴の前の頭（たてがみの先）
-        center = Vec2(pos.x + side * w * 0.50f, pos.y - h * 0.82f);
-        radius = h * 0.13f;
-        break;
-    case ArtStyle::Golem:    // 肩に埋まった小さな頭
-        center = Vec2(pos.x + side * w * 0.06f, pos.y - h * 0.78f);
-        radius = w * 0.14f;
-        break;
-    case ArtStyle::Wisp:
-        center = Vec2(pos.x, pos.y - h * 0.62f);
-        radius = w * 0.30f;
-        break;
-    case ArtStyle::Statue:   // 上半身の上の頭（光背の中心）
-        center = Vec2(pos.x + side * w * 0.03f, pos.y - h * 0.80f);
-        radius = h * 0.12f;
-        break;
-    default:                 // 人型・騎士
-        center = Vec2(pos.x + side * w * 0.04f, pos.y - h * 0.88f);
-        radius = h * 0.105f;
-        break;
+    const Rect body = Rect::FromFoot(pos.x, pos.y, halfWidth * scale, h);
+    Vec2 face;
+    float r = 0.0f;
+    if (MeasureActorHead(body, 1, art, face, r)) {
+        center = Vec2(pos.x + headSide_ * (face.x - pos.x), face.y);
+        radius = r;
+        return;
     }
+    center = Vec2(pos.x, pos.y - h * 0.88f);
+    radius = h * 0.1f;
 }
 
 bool Boss::HpBarLayout(const Camera& camera, std::vector<Rect>& bars, Vec2& namePos) const

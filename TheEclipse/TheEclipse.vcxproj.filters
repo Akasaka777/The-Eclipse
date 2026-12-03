@@ -106,7 +106,46 @@
     <ClCompile Include="src\Graphics\CharacterArt.cpp">
       <Filter></Filter>
     </ClCompile>
+    <ClCompile Include="src\Graphics\CharacterRig.cpp">
+      <Filter></Filter>
+    </ClCompile>
     <ClCompile Include="src\Graphics\DrawUtil.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\Graphics\GolemRig.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\Graphics\HumanoidParts.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\Graphics\HumanoidRig.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\Graphics\Painter.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\Graphics\PartPainter.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\Graphics\QuadrupedParts.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\Graphics\QuadrupedRig.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\Graphics\RigCommon.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\Graphics\Skins.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\Graphics\StatueRig.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\Graphics\WeaponParts.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\Graphics\WispRig.cpp">
       <Filter></Filter>
     </ClCompile>
     <ClCompile Include="src\Game\Pickup.cpp">
@@ -303,7 +342,34 @@
     <ClInclude Include="src\Graphics\CharacterArt.h">
       <Filter></Filter>
     </ClInclude>
+    <ClInclude Include="src\Graphics\CharacterRig.h">
+      <Filter></Filter>
+    </ClInclude>
     <ClInclude Include="src\Graphics\DrawUtil.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\Graphics\HumanoidModel.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\Graphics\Painter.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\Graphics\PartPainter.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\Graphics\QuadrupedModel.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\Graphics\RigCommon.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\Graphics\RigKit.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\Graphics\RigModels.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\Graphics\Skins.h">
       <Filter></Filter>
     </ClInclude>
     <ClInclude Include="src\Game\Pickup.h">
